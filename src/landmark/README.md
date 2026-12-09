@@ -12,7 +12,7 @@ videoset/  ──►  augmentation.sh  ──►  augmented/  ──►  extract
                                                                         (annotated MP4s)
 ```
 
-The pipeline supports **6 signers**, **20 word classes**, and **10 augmentation variants** per source video (1 original + 9 augmented), yielding **1,200 total samples**.
+The pipeline supports **5 signers**, **20 word classes**, and **5 repetitions** per signer (500 raw clips), with **10 augmentation variants** per source video (1 original + 9 augmented), yielding **5,000 total samples**.
 
 ## Directory Layout
 

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 370" width="100%" height="auto">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .cell-box { fill: #f8fafc; stroke: #475569; stroke-width: 1.75; stroke-dasharray: 6,4; }
+      .nn-layer { fill: #e0f2fe; stroke: #0369a1; stroke-width: 1.75; }
+      .out-layer { fill: #f1f5f9; stroke: #334155; stroke-width: 1.75; }
+      .wire { fill: none; stroke: #1e293b; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+      .dot { fill: #1e293b; }
+      .text-math { font-family: "Times New Roman", Times, Georgia, serif; font-size: 16px; fill: #0f172a; }
+      .text-italic { font-family: "Times New Roman", Times, Georgia, serif; font-style: italic; font-size: 17px; fill: #0f172a; }
+      .text-sub { font-size: 11px; font-style: italic; }
+      .text-caption { font-family: "Times New Roman", Times, Georgia, serif; font-size: 13px; fill: #334155; }
+    </style>
+    <marker id="arrow-rnn" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1e293b" />
+    </marker>
+  </defs>
+
+  <rect width="700" height="370" class="bg" />
+
+  
+  <rect x="140" y="95" width="420" height="175" rx="14" class="cell-box" />
+  <text x="155" y="118" class="text-caption" font-weight="bold">Sel RNN</text>
+
+  
+  <line x1="45" y1="190" x2="265" y2="190" class="wire" marker-end="url(#arrow-rnn)" />
+  <text x="50" y="180" class="text-italic">h<tspan dy="4" class="text-sub">t-1</tspan></text>
+  <text x="165" y="180" class="text-italic">W<tspan dy="4" class="text-sub">hh</tspan><tspan dy="-4">h</tspan><tspan dy="4" class="text-sub">t-1</tspan></text>
+
+  
+  <path d="M 225 320 L 225 202 Q 225 190 237 190" class="wire" />
+  <text x="200" y="322" class="text-italic">x<tspan dy="4" class="text-sub">t</tspan></text>
+  <text x="234" y="252" class="text-italic">W<tspan dy="4" class="text-sub">xh</tspan><tspan dy="-4">x</tspan><tspan dy="4" class="text-sub">t</tspan></text>
+
+  
+  <rect x="268" y="168" width="94" height="44" rx="6" class="nn-layer" />
+  <text x="315" y="195" text-anchor="middle" class="text-math" font-weight="bold">tanh</text>
+  <text x="315" y="230" text-anchor="middle" class="text-caption">+ bias (b<tspan dy="3" class="text-sub">h</tspan><tspan dy="-3">)</tspan></text>
+
+  
+  <line x1="362" y1="190" x2="645" y2="190" class="wire" marker-end="url(#arrow-rnn)" />
+  <text x="615" y="180" class="text-italic">h<tspan dy="4" class="text-sub">t</tspan></text>
+
+  
+  <circle cx="465" cy="190" r="3.5" class="dot" />
+  <line x1="465" y1="190" x2="465" y2="66" class="wire" marker-end="url(#arrow-rnn)" />
+  <text x="475" y="135" class="text-italic">W<tspan dy="4" class="text-sub">hy</tspan><tspan dy="-4">h</tspan><tspan dy="4" class="text-sub">t</tspan><tspan dy="-4"> + b</tspan><tspan dy="4" class="text-sub">y</tspan></text>
+
+  
+  <rect x="415" y="24" width="100" height="38" rx="6" class="out-layer" />
+  <text x="465" y="48" text-anchor="middle" class="text-math">softmax</text>
+
+  
+  <line x1="515" y1="43" x2="585" y2="43" class="wire" marker-end="url(#arrow-rnn)" />
+  <text x="595" y="48" class="text-italic">ŷ<tspan dy="4" class="text-sub">t</tspan></text>
+
+  
+
+</svg>

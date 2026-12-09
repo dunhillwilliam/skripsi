@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 420" width="100%" height="auto">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .cell-box { fill: #f8fafc; stroke: #475569; stroke-width: 1.75; stroke-dasharray: 6,4; }
+      .gate-layer { fill: #e0f2fe; stroke: #0369a1; stroke-width: 1.75; }
+      .op-node { fill: #fef3c7; stroke: #b45309; stroke-width: 1.75; }
+      .tanh-node { fill: #fce7f3; stroke: #be185d; stroke-width: 1.75; }
+      .wire { fill: none; stroke: #1e293b; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+      .wire-cell { fill: none; stroke: #0f172a; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+      .dot { fill: #1e293b; }
+      .text-math { font-family: "Times New Roman", Times, Georgia, serif; font-size: 16px; fill: #0f172a; }
+      .text-italic { font-family: "Times New Roman", Times, Georgia, serif; font-style: italic; font-size: 17px; fill: #0f172a; }
+      .text-sub { font-size: 11px; font-style: italic; }
+      .text-caption { font-family: "Times New Roman", Times, Georgia, serif; font-size: 13px; fill: #334155; }
+    </style>
+    <marker id="arrow-lstm" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1e293b" />
+    </marker>
+  </defs>
+
+  <rect width="780" height="420" class="bg" />
+
+  
+  <rect x="115" y="45" width="550" height="285" rx="14" class="cell-box" />
+  <text x="130" y="68" class="text-caption" font-weight="bold">Sel Long Short-Term Memory (LSTM)</text>
+
+  
+  <line x1="40" y1="100" x2="218" y2="100" class="wire-cell" marker-end="url(#arrow-lstm)" />
+  <line x1="252" y1="100" x2="383" y2="100" class="wire-cell" marker-end="url(#arrow-lstm)" />
+  <line x1="417" y1="100" x2="735" y2="100" class="wire-cell" marker-end="url(#arrow-lstm)" />
+  <text x="45" y="90" class="text-italic">c<tspan dy="4" class="text-sub">t-1</tspan></text>
+  <text x="705" y="90" class="text-italic">c<tspan dy="4" class="text-sub">t</tspan></text>
+
+  
+  <line x1="40" y1="290" x2="500" y2="290" class="wire" />
+  <text x="45" y="280" class="text-italic">h<tspan dy="4" class="text-sub">t-1</tspan></text>
+
+  <path d="M 165 375 L 165 302 Q 165 290 177 290" class="wire" />
+  <text x="142" y="375" class="text-italic">x<tspan dy="4" class="text-sub">t</tspan></text>
+
+  
+  <circle cx="235" cy="290" r="3" class="dot" />
+  <line x1="235" y1="290" x2="235" y2="246" class="wire" marker-end="url(#arrow-lstm)" />
+
+  <circle cx="320" cy="290" r="3" class="dot" />
+  <line x1="320" y1="290" x2="320" y2="246" class="wire" marker-end="url(#arrow-lstm)" />
+
+  <circle cx="400" cy="290" r="3" class="dot" />
+  <line x1="400" y1="290" x2="400" y2="246" class="wire" marker-end="url(#arrow-lstm)" />
+
+  <path d="M 500 290 L 500 246" class="wire" marker-end="url(#arrow-lstm)" />
+
+  
+  <rect x="213" y="206" width="44" height="36" rx="5" class="gate-layer" />
+  <text x="235" y="229" text-anchor="middle" class="text-italic" font-weight="bold">σ</text>
+  <line x1="235" y1="206" x2="235" y2="119" class="wire" marker-end="url(#arrow-lstm)" />
+  <text x="215" y="162" class="text-italic">f<tspan dy="4" class="text-sub">t</tspan></text>
+
+  
+  <circle cx="235" cy="100" r="15" class="op-node" />
+  <text x="235" y="105" text-anchor="middle" class="text-math" font-weight="bold">⊙</text>
+
+  
+  <rect x="298" y="206" width="44" height="36" rx="5" class="gate-layer" />
+  <text x="320" y="229" text-anchor="middle" class="text-italic" font-weight="bold">σ</text>
+  <path d="M 320 206 L 320 158 L 382 158" class="wire" marker-end="url(#arrow-lstm)" />
+  <text x="302" y="178" class="text-italic">i<tspan dy="4" class="text-sub">t</tspan></text>
+
+  
+  <rect x="378" y="206" width="44" height="36" rx="5" class="gate-layer" />
+  <text x="400" y="229" text-anchor="middle" class="text-math" font-weight="bold">tanh</text>
+  <line x1="400" y1="206" x2="400" y2="176" class="wire" marker-end="url(#arrow-lstm)" />
+  <text x="410" y="192" class="text-italic">c̃<tspan dy="4" class="text-sub">t</tspan></text>
+
+  
+  <circle cx="400" cy="158" r="15" class="op-node" />
+  <text x="400" y="163" text-anchor="middle" class="text-math" font-weight="bold">⊙</text>
+  <line x1="400" y1="143" x2="400" y2="119" class="wire" marker-end="url(#arrow-lstm)" />
+
+  <circle cx="400" cy="100" r="15" class="op-node" />
+  <text x="400" y="106" text-anchor="middle" class="text-math" font-weight="bold">+</text>
+
+  
+  <rect x="478" y="206" width="44" height="36" rx="5" class="gate-layer" />
+  <text x="500" y="229" text-anchor="middle" class="text-italic" font-weight="bold">σ</text>
+  <line x1="522" y1="224" x2="572" y2="224" class="wire" marker-end="url(#arrow-lstm)" />
+  <text x="542" y="216" class="text-italic">o<tspan dy="4" class="text-sub">t</tspan></text>
+
+  
+  <circle cx="590" cy="100" r="3.5" class="dot" />
+  <line x1="590" y1="100" x2="590" y2="142" class="wire" marker-end="url(#arrow-lstm)" />
+
+  <ellipse cx="590" cy="160" rx="25" ry="15" class="tanh-node" />
+  <text x="590" y="165" text-anchor="middle" class="text-math" font-size="14">tanh</text>
+  <line x1="590" y1="175" x2="590" y2="206" class="wire" marker-end="url(#arrow-lstm)" />
+
+  
+  <circle cx="590" cy="224" r="15" class="op-node" />
+  <text x="590" y="229" text-anchor="middle" class="text-math" font-weight="bold">⊙</text>
+
+  
+  <path d="M 590 239 L 590 290 L 735 290" class="wire" marker-end="url(#arrow-lstm)" />
+  <text x="705" y="280" class="text-italic">h<tspan dy="4" class="text-sub">t</tspan></text>
+
+  
+ 
+</svg>

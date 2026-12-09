@@ -9,7 +9,7 @@ A deep learning pipeline for **BISINDO (Bahasa Isyarat Indonesia / Indonesian Si
 ## Overview
 
 - **Data ingestion** — scans `.npz` files organized by signer identity and sign class
-- **Signer-independent evaluation** — leave-one-signer-out cross-validation (14 signers)
+- **Signer-independent evaluation** — 5-fold cross-validation by signer (5 signers)
 - **Feature processing** — NaN-aware normalization with masking, sequence padding/truncation
 - **Model** — `MobileSignGRU`: compact GRU with 1D convolutions + temporal attention (~712K params, ~2.7 MB FP32)
 - **Training** — aggressive regularization (dropout 0.5, l2 3e-3, label smoothing 0.2), augmentation (noise, channel drop, time masking), gradient clipping, early stopping, LR scheduling
@@ -18,11 +18,11 @@ A deep learning pipeline for **BISINDO (Bahasa Isyarat Indonesia / Indonesian Si
 
 ## Dataset
 
-**2,900 `.npz` files** across **14 signers** and **20 sign classes**:
+**500 raw clips** (augmented into `.npz` sequences) across **5 signers**, **5 repetitions**, and **20 sign classes**:
 
 | Signers | Classes |
 |---|---|
-| `farras`, `farras1`, `fredi`, `fredi1`, `ian`, `ian1`, `ivan`, `ivan1`, `willi`, `willi1`, `hany`, `mutia`, `saidah`, `kevin` | `aku`, `apel`, `ayah`, `besok`, `buku`, `dia`, `dua`, `hari-ini`, `ibu`, `kamu`, `kuning`, `maaf`, `merah`, `nama`, `pisang`, `salam`, `satu`, `teman`, `terima-kasih`, `tiga` |
+| 5 signers (5 repetitions × 20 classes) | `aku`, `apel`, `ayah`, `besok`, `buku`, `dia`, `dua`, `hari-ini`, `ibu`, `kamu`, `kuning`, `maaf`, `merah`, `nama`, `pisang`, `salam`, `satu`, `teman`, `terima-kasih`, `tiga` |
 
 Each `.npz` contains MediaPipe-extracted landmarks:
 
@@ -52,7 +52,7 @@ Input (110, 306)  ← [153 normalized feats | 153 NaN-mask]
 
 ## Performance
 
-- **Cross-validation (14 folds):** 81.7% ± 9.7% mean accuracy
+- **Cross-validation (5 folds):** Evaluated across 5 signers (4 train/val, 1 test per fold)
 - **Best fold:** ivan — 96.5%
 - **Self-contained TFLite (all 2900 samples):** 94.6% accuracy
 
@@ -81,7 +81,7 @@ pip install -r requirements.txt
 python main.py
 ```
 
-Runs leave-one-signer-out CV over all 14 signers, saves best model to `output/tf_saved_model/`.
+Runs 5-fold cross-validation by signer (4 train/val signers, 1 held-out test signer per fold), saves best model to `output/tf_saved_model/`.
 
 ### Evaluate the self-contained TFLite model
 
@@ -89,7 +89,7 @@ Runs leave-one-signer-out CV over all 14 signers, saves best model to `output/tf
 python test.py
 ```
 
-Evaluates `output/model_raw.tflite` on all 2900 samples, produces accuracy, confusion matrix, and per-signer breakdown.
+Evaluates `output/model_raw.tflite` on all `.npz` samples, produces accuracy, confusion matrix, and per-signer breakdown.
 
 ### Configuration
 
@@ -138,7 +138,7 @@ All hyperparameters in [`src/config.py`](src/config.py):
 │   ├── train.py         # Training loop & callbacks
 │   ├── evaluate.py      # Evaluation metrics & visualization
 │   └── export.py        # TFLite conversion & benchmarking
-├── data/                # Dataset (14 signers × 20 classes)
+├── data/                # Dataset (5 signers × 20 classes)
 ├── archive/             # Raw data before merging
 └── output/              # Training artifacts & evaluation results
 ```

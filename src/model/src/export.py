@@ -68,19 +68,51 @@ def load_weights_from_savedmodel(model, saved_model_dir):
 
 
 
+def _convert_keras_to_tflite(keras_model, output_path, quantize="none"):
+    """Convert a Keras model to TFLite with optional quantization ('none', 'fp16', 'int8')."""
+    converter = tf.lite.TFLiteConverter.from_keras_model(keras_model)
+    converter.target_spec.supported_ops = [
+        tf.lite.OpsSet.TFLITE_BUILTINS,
+        tf.lite.OpsSet.SELECT_TF_OPS,
+    ]
+    converter._experimental_lower_tensor_list_ops = False
+
+    if quantize == "fp16":
+        converter.optimizations = [tf.lite.Optimize.DEFAULT]
+        converter.target_spec.supported_types = [tf.float16]
+    elif quantize == "int8":
+        converter.optimizations = [tf.lite.Optimize.DEFAULT]
+    elif quantize != "none":
+        raise ValueError(f"Unsupported quantize mode: {quantize}")
+
+    tflite_model = converter.convert()
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_bytes(tflite_model)
+    size_mb = len(tflite_model) / (1024 * 1024)
+    print(f"  Saved ({quantize}): {output_path} ({size_mb:.2f} MB)")
+    return output_path, size_mb
+
+
 def export_selfcontained_tflite(
     model,
     data_paths,
     config,
     output_dir,
     saved_model_dir="output/tf_saved_model",
+    quantize="none",
+    quantizations=None,
 ):
     """Wrap a trained model with raw-input preprocessing and export to TFLite.
 
-    The resulting model accepts raw (125, 153) landmarks (with NaNs for
+    The resulting model accepts raw (max_len, 153) landmarks (with NaNs for
     undetected keypoints) and handles NaN detection, masking, and
     normalization internally -- no external preprocessing needed.
-    Uses a custom RawPreprocessor layer with TFLite-native ops.
+
+    If `quantizations` is provided (e.g. ["none", "fp16", "int8"]), exports all
+    requested variants and returns a dict mapping mode -> (path, size_mb).
+    Otherwise exports a single variant according to `quantize` and returns
+    (tflite_path, size_mb).
     """
     output_dir = Path(output_dir)
     max_len = int(config["max_len"])
@@ -149,21 +181,27 @@ def export_selfcontained_tflite(
     outputs = model(preprocessed)
     wrapper = tf.keras.Model(raw_input, outputs, name="mobilesign_gru_raw")
 
-    # ---- Convert to TFLite (float32, no quantization) ----
-    converter = tf.lite.TFLiteConverter.from_keras_model(wrapper)
-    converter.target_spec.supported_ops = [
-        tf.lite.OpsSet.TFLITE_BUILTINS,
-        tf.lite.OpsSet.SELECT_TF_OPS,
-    ]
-    converter._experimental_lower_tensor_list_ops = False
+    filename_map = {
+        "none": "model_raw.tflite",
+        "fp16": "model_raw_fp16.tflite",
+        "int8": "model_raw_int8.tflite",
+    }
 
-    tflite_model = converter.convert()
-    tflite_path = output_dir / "model_raw.tflite"
-    tflite_path.write_bytes(tflite_model)
-    size_mb = len(tflite_model) / (1024 * 1024)
-    print(f"  Saved: {tflite_path} ({size_mb:.2f} MB)")
+    if quantizations is not None:
+        results = {}
+        for mode in quantizations:
+            out_name = filename_map.get(mode, f"model_raw_{mode}.tflite")
+            results[mode] = _convert_keras_to_tflite(
+                wrapper, output_dir / out_name, quantize=mode
+            )
+        print(f"  Done! Models accept raw ({max_len}, {raw_dim}) landmarks with NaNs.")
+        return results
 
-    print("  Done! Model accepts raw (125, 153) landmarks with NaNs.")
+    out_name = filename_map.get(quantize, f"model_raw_{quantize}.tflite")
+    tflite_path, size_mb = _convert_keras_to_tflite(
+        wrapper, output_dir / out_name, quantize=quantize
+    )
+    print(f"  Done! Model accepts raw ({max_len}, {raw_dim}) landmarks with NaNs.")
     return tflite_path, size_mb
 
 

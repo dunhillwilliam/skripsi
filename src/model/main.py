@@ -227,19 +227,40 @@ def main():
         saved_model_path, tflite_path, input_dim
     )
 
-    print("\nExporting self-contained TFLite (raw landmarks)...")
-    export_selfcontained_tflite(
+    print("\nExporting self-contained TFLite variants (FP32, FP16, INT8)...")
+    raw_exports = export_selfcontained_tflite(
         model=model,
         data_paths=all_paths,
         config=CONFIG_for_export,
         output_dir=OUTPUT_DIR,
+        quantizations=("none", "fp16", "int8"),
     )
 
-    print("\nBenchmarking TFLite...")
-    tflite_bench = benchmark_tflite_model(tflite_path)
-    if tflite_bench is not None:
-        print(f"  {tflite_bench['mean_ms']:.3f} ± {tflite_bench['std_ms']:.3f} ms "
-              f"({tflite_bench['fps']:.1f} fps)")
+    print("\nBenchmarking TFLite models...")
+    tflite_benchmarks = {}
+    targets = [("model_fp32", tflite_path, tflite_size)]
+    for mode, (path, size_mb) in raw_exports.items():
+        targets.append((f"model_raw_{mode}", path, size_mb))
+
+    for label, path, size_mb in targets:
+        bench = benchmark_tflite_model(path)
+        entry = {"path": str(path), "size_mb": round(float(size_mb), 3)}
+        if bench is not None:
+            entry.update(
+                {
+                    "mean_ms": float(bench["mean_ms"]),
+                    "std_ms": float(bench["std_ms"]),
+                    "fps": float(bench["fps"]),
+                }
+            )
+            print(
+                f"  {label:<16} ({size_mb:.2f} MB): "
+                f"{bench['mean_ms']:.3f} ± {bench['std_ms']:.3f} ms ({bench['fps']:.1f} fps)"
+            )
+        tflite_benchmarks[label] = entry
+
+    with open(OUTPUT_DIR / "tflite_benchmarks.json", "w") as f:
+        json.dump(tflite_benchmarks, f, indent=2)
 
     print(f"\n{'='*60}")
     print("BISINDO SIGN LANGUAGE RECOGNITION — PIPELINE COMPLETE")
