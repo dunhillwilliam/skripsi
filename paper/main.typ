@@ -55,7 +55,8 @@
 )
 
 #set figure(placement: auto)
-#show heading.where(level: 2): it => block(sticky: true, it)
+#show figure.where(kind: table): set figure(placement: none)
+#show heading.where(level: 2): it => block(sticky: false, it)
 
 #frontmatter(title: [Persetujuan])[
   #align(center)[
@@ -82,33 +83,43 @@
 
 = Pendahuluan
 == Latar Belakang
-Akses komunikasi yang setara merupakan hak dasar sekaligus syarat penting bagi partisipasi penuh komunitas Tuli dalam kehidupan sosial, pendidikan, dan pekerjaan @betri2026. Di Indonesia, komunitas Tuli menggunakan Bahasa Isyarat Indonesia (BISINDO) sebagai bahasa alami yang memadukan gerakan tangan, arah telapak, posisi tubuh, dan ekspresi wajah @mahaputra2026. Meskipun Sistem Isyarat Bahasa Indonesia (SIBI) diajarkan di sekolah formal, tata bahasanya yang mengikuti struktur bahasa lisan dinilai kurang alami sehingga mayoritas penyandang Tuli lebih memilih BISINDO dalam interaksi sehari-hari @ahwani2024. Namun, rendahnya pemahaman masyarakat umum terhadap BISINDO dan terbatasnya alat bantu komunikasi mandiri menimbulkan kesenjangan interaksi di ruang publik @sutjiadi2023.
+Akses komunikasi yang setara merupakan hak sekaligus syarat penting bagi partisipasi komunitas Tuli dalam kehidupan sosial, pendidikan, dan pekerjaan @betri2026. Di Indonesia, komunitas Tuli menggunakan Bahasa Isyarat Indonesia (BISINDO) sebagai bahasa alami yang memadukan gerakan tangan, arah telapak, posisi tubuh, dan ekspresi wajah @mahaputra2026. Meskipun Sistem Isyarat Bahasa Indonesia (SIBI) diajarkan di sekolah formal, tata bahasanya yang mengikuti struktur bahasa lisan dinilai kurang alami sehingga mayoritas penyandang tunarungu lebih memilih BISINDO dalam berinteraksi sehari-hari @ahwani2024. Namun, rendahnya pemahaman masyarakat umum terhadap BISINDO dan terbatasnya alat bantu komunikasi mandiri menimbulkan kesenjangan interaksi di ruang publik @sutjiadi2023.
 
-Kemajuan _Computer Vision_ (CV) dan _Deep Learning_ (DL) membuka peluang pengembangan sistem pengenalan bahasa isyarat (_Sign Language Recognition_ / SLR) sebagai jembatan komunikasi digital @rimbawa2025. Namun, penelitian SLR di Indonesia masih menghadapi kendala keseimbangan antara akurasi dan kepraktisan penerapan. Model berbasis citra video langsung seperti CNN 2D/3D @sulistianingsih2025 maupun detektor objek YOLO @swasono2025 membutuhkan daya komputasi dan memori yang besar serta sensitif terhadap perubahan pencahayaan dan latar belakang yang ramai @pramasaa2025. Di sisi lain, sistem berbasis server @putra2025 menuntut perangkat komputer berspesifikasi tinggi yang sulit diterapkan untuk penggunaan pribadi sehari-hari.
+Kemajuan _Computer Vision_ (CV) dan _Deep Learning_ (DL) membuka peluang pengembangan sistem pengenalan bahasa isyarat (_Sign Language Recognition_ / SLR) sebagai jembatan komunikasi digital @rimbawa2025. Namun, penelitian SLR di Indonesia masih menghadapi kendala keseimbangan antara akurasi dan kepraktisan penerapan. Model berbasis detektor objek YOLO membutuhkan daya komputasi dan memori yang besar @swasono2025 serta sensitif terhadap perubahan pencahayaan dan latar belakang yang ramai @pramasaa2025. Di sisi lain, sistem berbasis server menuntut perangkat komputer berkapasitas tinggi yang sulit diterapkan untuk penggunaan pribadi sehari-hari @putra2025.
 
-Agar dapat dimanfaatkan secara luas, sistem pengenalan bahasa isyarat idealnya dijalankan langsung pada perangkat seluler seperti ponsel pintar Android @sutjiadi2023. Pemrosesan mandiri di perangkat tanpa bergantung pada server eksternal menjaga privasi pengguna karena video tidak dikirim ke luar perangkat, menghilangkan keterlambatan jaringan internet yang sering berfluktuasi @mahaputra2026, serta tetap berfungsi di area dengan koneksi terbatas. Meski demikian, keterbatasan daya komputasi dan memori prosesor seluler (ARM) menuntut rancangan model yang efisien agar waktu prediksi tetap berada di bawah 100 ms dan respons sistem secara waktu nyata (_real-time_) @darmayunata2026.
+Agar dapat dimanfaatkan secara luas, sistem pengenalan bahasa isyarat idealnya dijalankan langsung pada perangkat seluler seperti ponsel Android @sutjiadi2023. Pemrosesan langsung di perangkat tanpa ketergantungan server eksternal menjaga privasi pengguna serta menghilangkan keterlambatan jaringan internet yang fluktuatif @mahaputra2026. Meski demikian, keterbatasan daya komputasi dan memori perangkat seluler menuntut rancangan model yang efisien agar waktu prediksi dan respon sistem berjalan secara _real-time_ @darmayunata2026. Untuk memenuhi kebutuhan tersebut, penggunaan _framework TensorFlow Lite_ (TFLite) terbukti efektif menjalankan model pengenalan BISINDO secara langsung di perangkat Android @pramasaa2025.
 
-Pendekatan ekstraksi titik koordinat tubuh dan tangan melalui MediaPipe Holistic @ahwani2024 menyederhanakan data masukan dengan mengabaikan informasi warna piksel serta latar belakang yang tidak diperlukan, sehingga menghasilkan data deret waktu yang ringan dan tahan terhadap variasi cahaya @lemmuela2025. Kendati demikian, pemodelan rangkaian koordinat gerakan tetap memerlukan arsitektur yang tepat. Model rekuren tunggal searah seperti LSTM atau GRU @maheswara2024 cenderung mengalami peningkatan waktu komputasi pada urutan frame yang panjang dan hanya membaca konteks dari masa lalu ke masa depan, sedangkan model berbasis graf (GCN) dan Transformer memiliki jumlah parameter yang terlalu besar untuk dijalankan pada perangkat seluler @sebastian2025. Untuk mengatasi keterbatasan tersebut, penelitian terkini menunjukkan bahwa penggunaan lapisan konvolusi satu dimensi (Conv1D) pada data *landmark* MediaPipe mampu mengekstrak pola gerakan lokal secara ringan dan efisien untuk perangkat bergerak @abdallah2023, serta terbukti melalui studi ablasi mampu mengefisienkan representasi temporal sebelum masuk ke lapisan rekuren @he2025. Selanjutnya, perbandingan langsung pada skema pengujian lintas subjek menunjukkan bahwa Bidirectional GRU (BiGRU) secara konsisten mengungguli GRU searah (98,02% berbanding 97,66% pada skema _Leave-One-Subject-Out_) karena menangkap konteks gerakan dari dua arah sekaligus @mekruksavanich2025, sementara tetap lebih hemat parameter dan waktu inferensi dibandingkan BiLSTM pada aplikasi bahasa isyarat waktu nyata @nguyen2024. Selain itu, berbagai studi ablasi membuktikan bahwa penambahan mekanisme _Temporal Attention_ berkontribusi signifikan terhadap peningkatan akurasi—hingga 2,28% pada kombinasi konvolusi temporal dan BiGRU @he2025 serta lonjakan skor terjemahan dari 37,52 menjadi 45,63 pada BiGRU @nguyen2024—karena mampu memusatkan bobot pada _frame_ kunci yang paling menentukan makna gestur @miah2024.
+Pendekatan ekstraksi titik koordinat tubuh dan tangan menggunakan MediaPipe Holistic menyederhanakan data masukan dengan mengabaikan informasi warna piksel serta latar belakang @ahwani2024, sehingga menghasilkan data deret waktu yang ringan dan tahan terhadap variasi cahaya @lemmuela2025. Meski demikian, pemodelan rangkaian koordinat gerakan memerlukan arsitektur yang tepat. Model rekuren tunggal searah seperti LSTM dan GRU cenderung mengalami peningkatan waktu komputasi pada urutan panjang dan hanya membaca konteks dari masa lalu ke masa depan @maheswara2024. Sedangkan model berbasis graf (GCN) dan Transformer memiliki jumlah parameter yang terlalu besar untuk dijalankan di perangkat seluler @sebastian2025.
 
-Selain kendala efisiensi komputasi, penelitian SLR di Indonesia juga menghadapi ketimpangan cakupan bahasa. BISINDO memiliki keragaman kosakata dan gaya isyarat antarwilayah, salah satunya varietas Solo (Surakarta) yang aktif digunakan di Jawa Tengah. Selama ini, kajian SLR lebih banyak berfokus pada abjad statis nasional atau data publik varietas Jakarta @sutjiadi2023, sedangkan himpunan data terstandar untuk BISINDO varietas Solo belum tersedia. Penggunaan model dari varietas lain atau abjad statis berisiko menurunkan akurasi akibat perbedaan pola isyarat antarwilayah sekaligus mengabaikan kekhasan komunikasi komunitas Tuli setempat.
+Untuk mengatasi keterbatasan tersebut, penelitian terkini menunjukkan bahwa penggunaan lapisan konvolusi satu dimensi (Conv1D) pada data _landmark_ MediaPipe mampu mengekstrak pola gerakan lokal secara ringan dan efisien @abdallah2023. Lapisan ini juga terbukti mampu mengefisienkan representasi temporal sebelum diolah ke lapisan rekuren @he2025. Pengujian yang dilakukan oleh @mekruksavanich2025 menunjukkan bahwa _Bidirectional GRU_ (BiGRU) secara konsisten mengungguli GRU searah karena menangkap konteks gerakan dari dua arah sekaligus. Selain itu, berbagai studi ablasi membuktikan bahwa penambahan mekanisme _Temporal Attention_ berkontribusi signifikan terhadap peningkatan akurasi pada kombinasi konvolusi temporal dan BiGRU @he2025 karena mampu memusatkan bobot pada _frame_ yang paling menentukan makna gestur @miah2024.
 
-Menjawab tantangan tersebut, penelitian ini mengembangkan dan mengevaluasi implementasi model pengenalan gestur dinamis BISINDO varietas Solo pada perangkat Android. Penelitian ini mengusulkan arsitektur gabungan dua lapisan Conv1D, Bidirectional GRU (BiGRU), dan mekanisme _Temporal Attention_. Lapisan Conv1D bertingkat mengekstrak pola gerakan lokal sekaligus memperpendek panjang urutan frame untuk memangkas beban perhitungan BiGRU @abdallah2023 @he2025, sementara _Temporal Attention_ memusatkan bobot pada frame inti yang paling menentukan makna gestur @he2025 @miah2024. Model selanjutnya dioptimasi dan dikonversi ke format TensorFlow Lite (TFLite) untuk menguji keseimbangan antara akurasi, ukuran model, dan kecepatan prediksi melalui pengujian silang antarperaga.
+Selain kendala efisiensi komputasi, penelitian SLR di Indonesia juga menghadapi ketimpangan cakupan bahasa. BISINDO memiliki keragaman kosakata dan gaya isyarat antarwilayah, salah satunya varietas Solo (Surakarta). Selama ini, kajian SLR lebih banyak berfokus pada abjad statis nasional atau data publik varietas Jakarta @sutjiadi2023, sedangkan himpunan data terstandar untuk BISINDO varietas Solo belum tersedia. Penggunaan model dari varietas lain atau abjad statis berisiko menurunkan akurasi akibat perbedaan pola isyarat antarwilayah sekaligus mengabaikan kekhasan komunikasi komunitas Tuli setempat.
+
+Menjawab tantangan tersebut, penelitian ini mengembangkan dan mengevaluasi implementasi model pengenalan gestur dinamis BISINDO varietas Solo pada perangkat Android. Penelitian ini mengusulkan arsitektur gabungan lapisan Conv1D, _Bidirectional GRU_ (BiGRU), dan mekanisme _Temporal Attention_. Lapisan Conv1D mengekstrak pola gerakan lokal sekaligus memendekkan panjang urutan _frame_ untuk meringankan beban komputasi BiGRU @abdallah2023, sementara _Temporal Attention_ memusatkan bobot pada _frame_ yang paling menentukan makna gestur @miah2024. Model selanjutnya dioptimasi dan dikonversi menggunakan TFLite untuk menguji keseimbangan antara akurasi, ukuran model, dan kecepatan prediksi pada perangkat Android @pramasaa2025.
 
 == Rumusan Masalah
-Penelitian ini merumuskan tiga permasalahan utama dalam pengembangan sistem pengenalan bahasa isyarat berbasis perangkat seluler. Pertama, bagaimana merancang dan membangun himpunan data BISINDO varietas Solo yang terstandar untuk 20 kelas gestur dinamis dasar berdasarkan rekaman video multiperaga. Kedua, bagaimana kinerja arsitektur gabungan Conv1D–BiGRU dengan _Temporal Attention_ berbasis fitur koordinat MediaPipe Holistic dalam mengenali gestur tersebut pada skenario pengujian antarperaga yang belum pernah dilihat saat pelatihan. Ketiga, sejauh mana teknik optimasi dan kuantisasi TensorFlow Lite mampu mempertahankan akurasi model sekaligus menekan ukuran berkas dan waktu prediksi hingga di bawah 100 ms pada perangkat Android.
+Berdasarkan latar belakang tersebut, penelitian ini merumuskan tiga permasalahan utama:
++ Bagaimana merancang dan membangun himpunan data BISINDO varietas Solo yang terstandar untuk 20 kelas gestur dinamis dasar berdasarkan rekaman video multiperaga?
++ Bagaimana kinerja arsitektur gabungan Conv1D–BiGRU dengan _Temporal Attention_ berbasis fitur koordinat MediaPipe Holistic dalam mengenali gestur dinamis BISINDO varietas Solo pada skenario pengujian silang antarperaga?
++ Sejauh mana teknik optimasi dan konversi model ke format TensorFlow Lite mampu menjaga keseimbangan antara akurasi, ukuran berkas, dan kecepatan prediksi secara _real-time_ pada perangkat Android?
 
 == Batasan Masalah
-Ruang lingkup penelitian ini dibatasi pada pengenalan 20 kelas gestur kata dinamis terisolasi dalam BISINDO varietas Solo yang mengacu pada materi dasar level 1 PUSBISINDO, sehingga belum mencakup pengenalan kalimat isyarat kontinu. Data mentah yang digunakan dibatasi pada 500 klip video yang direkam dari lima peraga dengan masing-masing lima pengulangan per kelas. Implementasi dan pengujian sistem pada perangkat bergerak difokuskan pada platform Android dalam kondisi pencahayaan yang memadai.
+Ruang lingkup penelitian ini dibatasi pada hal-hal berikut:
++ Pengenalan dibatasi pada 20 kelas gestur kata dinamis terisolasi dalam BISINDO varietas Solo yang mengacu pada materi dasar level 1 PUSBISINDO, sehingga belum mencakup pengenalan kalimat isyarat kontinu.
++ Data mentah yang digunakan dibatasi pada 500 klip video yang direkam dari lima peraga dengan masing-masing lima pengulangan per kelas.
++ Implementasi dan pengujian sistem pada perangkat bergerak difokuskan pada platform Android dalam kondisi pencahayaan yang memadai.
 
 == Tujuan Penelitian
-Penelitian ini bertujuan membangun himpunan data BISINDO varietas Solo terstandar untuk 20 kelas gestur dinamis sebagai sumber terbuka bagi riset pengenalan bahasa isyarat regional. Selain itu, penelitian ini merancang, melatih, dan menganalisis kinerja arsitektur gabungan Conv1D–BiGRU dengan _Temporal Attention_ dalam mengklasifikasikan gerakan isyarat secara lintas peraga. Pada tahap penerapan, penelitian ini mengevaluasi pengaruh konversi dan kuantisasi model TensorFlow Lite terhadap keseimbangan akurasi, ukuran berkas, dan waktu prediksi pada perangkat Android guna membuktikan kelayakan pemrosesan langsung pada perangkat bergerak.
+Sejalan dengan rumusan masalah di atas, penelitian ini bertujuan untuk:
++ Merancang dan membangun himpunan data BISINDO varietas Solo yang terstandar untuk 20 kelas gestur dinamis dasar berdasarkan rekaman video multiperaga.
++ Merancang, melatih, dan mengevaluasi kinerja arsitektur gabungan Conv1D–BiGRU dengan _Temporal Attention_ berbasis fitur koordinat MediaPipe Holistic pada skenario pengujian silang antarperaga.
++ Mengevaluasi pengaruh konversi dan optimasi model ke format TensorFlow Lite terhadap keseimbangan akurasi, ukuran berkas, dan kecepatan prediksi secara _real-time_ pada perangkat Android.
 
 == Manfaat Penelitian
-Secara teoretis dan akademis, penelitian ini memperluas kajian komputasi pengenalan bahasa isyarat ke varietas regional BISINDO Solo yang belum banyak terpetakan sekaligus memberikan bukti empiris mengenai efektivitas arsitektur Conv1D–BiGRU dengan _Temporal Attention_ pada fitur koordinat tubuh yang ringkas. Secara praktis, penelitian ini menghasilkan model teroptimasi yang siap dijalankan langsung pada perangkat Android dengan waktu prediksi di bawah 100 ms tanpa ketergantungan pada server eksternal. Dengan demikian, hasil penelitian ini meletakkan dasar teknologi bantu bahasa isyarat yang privat, mudah dibawa, dan terjangkau untuk mendukung komunikasi inklusif bagi komunitas Tuli maupun masyarakat umum.
+Penelitian ini diharapkan memberikan manfaat sebagai berikut:
++ *Manfaat teoretis dan akademis:* memperluas kajian komputasi pengenalan bahasa isyarat ke varietas regional BISINDO Solo yang belum banyak terpetakan sekaligus memberikan bukti empiris mengenai efektivitas arsitektur Conv1D–BiGRU dengan _Temporal Attention_ pada fitur koordinat tubuh yang ringkas.
++ *Manfaat praktis:* menghasilkan model teroptimasi yang siap dijalankan langsung pada perangkat Android secara _real-time_ tanpa ketergantungan pada server eksternal, sehingga meletakkan dasar teknologi bantu bahasa isyarat yang privat, mudah dibawa, dan terjangkau bagi komunitas Tuli maupun masyarakat umum.
 
-// == Sistematika Penulisan
-// Laporan penelitian ini disusun dalam tiga bab utama untuk tahap usulan penelitian. Bab I Pendahuluan menguraikan latar belakang masalah, rumusan masalah, batasan masalah, tujuan penelitian, manfaat penelitian, serta sistematika penulisan. Bab II Tinjauan Pustaka membahas landasan teori yang meliputi konsep bahasa isyarat, ekstraksi _landmark_ MediaPipe Holistic, arsitektur RNN/LSTM/GRU, Conv1D, mekanisme _Temporal Attention_, optimasi TensorFlow Lite, metrik evaluasi, penelitian terkait, serta kerangka pemikiran. Bab III Metode Penelitian menjelaskan rancangan dataset, prapemrosesan data, arsitektur model, penyetelan _hyperparameter_, skema pelatihan dan pengujian lintas peraga, evaluasi model, implementasi pada perangkat Android, serta jadwal pelaksanaan penelitian.
-//
 = Tinjauan Pustaka
 // == Landasan Teori
 == Komunikasi, Disabilitas Dengar, dan Bahasa Isyarat
@@ -133,6 +144,9 @@ Bagi komunitas Tuli dan individu dengan disabilitas dengar, komunikasi lisan ber
   ),
   caption: "Perbandingan SIBI dan BISINDO",
 ) <tbl-sibi-bisindo>
+
+== Prapemrosesan dan Augmentasi Video dengan FFmpeg
+Pengolahan data video dalam penelitian pengenalan bahasa isyarat memerlukan tahap prapemrosesan untuk menyeragamkan format rekaman serta memperkaya variasi data latih melalui augmentasi tingkat video @pramasaa2025. FFmpeg merupakan perangkat lunak sumber terbuka lintas platform yang menyediakan pustaka pemrosesan multimedia (*libavcodec*, *libavformat*, dan *libavfilter*) untuk melakukan dekoding, pemotongan klip, penyesuaian laju *frame*, serta transformasi spasial dan temporal video secara efisien melalui antarmuka baris perintah @ffmpeg2024. Dalam pengenalan gestur dinamis berbasis video, transformasi seperti variasi kecepatan pemutaran (*Presentation Timestamp* / PTS), pergeseran posisi spasial (*crop/pad*), dan pencerminan horizontal (*horizontal flip*) pada tingkat video membantu model beradaptasi terhadap perbedaan tempo gerakan antarperaga, variasi posisi kamera, serta dominasi tangan kanan maupun kiri sebelum memasuki tahap ekstraksi *landmark* @abdallah2023.
 
 == _Pose Estimation_ dan MediaPipe Holistic
 Salah satu pendekatan untuk menyederhanakan pengenalan bahasa isyarat dinamis adalah estimasi pose (_pose estimation_), yaitu mengekstrak titik koordinat kunci dari tubuh, tangan, dan wajah sebagai representasi fitur yang lebih ringkas @samaan2022. MediaPipe Holistic merupakan kerangka kerja yang mendeteksi dan melacak titik koordinat tersebut secara langsung dari video sehingga sering dimanfaatkan sebagai tahap awal ekstraksi fitur @wisudawati2026. Sebaran titik koordinat dan alur ekstraksi fiturnya ditunjukkan pada @fig-mediapipe dan @pipeline-mediapipe.
@@ -340,9 +354,6 @@ Berbagai penelitian pengenalan bahasa isyarat di Indonesia telah dikembangkan me
   ) <tbl-penelitian-terkait>
 ]
 
-== Kerangka Pemikiran
-Penelitian ini berangkat dari kesenjangan antara kebutuhan alat bantu komunikasi BISINDO yang privat dan waktu nyata (_real-time_) di perangkat seluler dengan keterbatasan daya komputasi prosesor ARM serta ketiadaan dataset terstandar untuk BISINDO varietas Solo. Ekstraksi koordinat 3D menggunakan MediaPipe Holistic mereduksi dimensi masukan dari citra video menjadi 153 fitur koordinat yang tahan terhadap variasi pencahayaan dan latar belakang. Untuk memodelkan dinamika gestur secara efisien, dua blok Conv1D + _MaxPooling1D_ digunakan untuk mengekstrak pola gerakan lokal sekaligus memadatkan panjang urutan sebesar $4times$ sebelum diproses oleh BiGRU dua arah dan _Temporal Attention_ yang memfokuskan bobot pada frame inti gestur. Model selanjutnya dikonversi ke format TensorFlow Lite agar dapat dievaluasi keseimbangan akurasi, ukuran berkas, dan latensi di bawah 100 ms secara langsung pada perangkat Android.
-
 = Metode Penelitian
 
 Penelitian ini menggunakan pendekatan kuasi-eksperimental untuk mengukur kinerja arsitektur Conv1D–BiGRU dengan _Temporal Attention_ yang dioptimasi ke format TensorFlow Lite pada perangkat Android. Pelaksanaannya mengikuti tahapan sistematis pada @alur-penelitian, mencakup evaluasi luring guna memilih konfigurasi model terbaik serta pengujian langsung pada perangkat Android untuk memastikan ukuran berkas dan waktu prediksi memenuhi kebutuhan penggunaan praktis.
@@ -376,9 +387,9 @@ Data yang digunakan berupa rekaman video gestur BISINDO varietas Solo yang menca
 == Prapemrosesan Data dan Fitur
 Pada tahap pengumpulan data, setiap peraga merekam 20 kelas gestur secara berurutan dalam satu video utuh per pengulangan (lima video utuh per peraga) dengan jeda menurunkan tangan ke posisi rileks sebagai pemisah. Video utuh tersebut selanjutnya dipotong berdasarkan jeda posisi tangan sehingga diperoleh 500 klip gestur terisolasi.
 
-Tahap prapemrosesan diawali dengan augmentasi tingkat video menggunakan ffmpeg untuk menghasilkan variasi kecepatan (slow $1,2times$ PTS dan fast $0,8times$ PTS), pergeseran horizontal (shift_left dan shift_right), pencerminan horizontal (hflip), serta kombinasi pencerminan dengan variasi kecepatan dan pergeseran tersebut. Setiap frame video kemudian diproses menggunakan MediaPipe Tasks API (PoseLandmarker dan HandLandmarker pada mode VIDEO, dengan FaceLandmarker turut tersedia pada modul ekstraksi) untuk memperoleh koordinat 3D dari 9 titik pose tubuh bagian atas serta 21 titik pada masing-masing tangan kiri dan kanan, menghasilkan 51 titik atau 153 fitur ($x, y, z$) per frame.
+Tahap prapemrosesan diawali dengan augmentasi tingkat video menggunakan ffmpeg untuk menghasilkan variasi kecepatan (lambat dan cepat), pergeseran horizontal, pencerminan horizontal, serta kombinasi variasi kecepatan dan pergeseran tersebut. Setiap frame video kemudian diproses menggunakan MediaPipe Tasks API (PoseLandmarker dan HandLandmarker pada mode VIDEO, dengan FaceLandmarker turut tersedia pada modul ekstraksi) untuk memperoleh koordinat 3D dari 9 titik pose tubuh bagian atas serta 21 titik pada masing-masing tangan kiri dan kanan, menghasilkan 51 titik atau 153 fitur ($x, y, z$) per frame.
 
-Untuk menangani koordinat yang tidak terdeteksi (NaN), dibentuk kanal penanda (_mask_) validitas biner bernilai 1 untuk koordinat valid dan 0 untuk NaN atau _padding_. Koordinat valid selanjutnya dinormalisasi menggunakan standardisasi _z-score_ global berdasarkan nilai rata-rata (global_mean) dan simpangan baku (global_std) dari frame valid pada data latih setiap lipatan (_fold_), lalu nilai NaN diganti dengan 0. Vektor fitur ternormalisasi dan kanal penanda kemudian digabungkan menjadi matriks masukan berdimensi tetap $120 times 306$. Selama pelatihan, diterapkan pula augmentasi sekuens secara langsung berupa derau Gaussian (stddev = 0,03), penghapusan kanal acak (_channel dropout_) sebesar 10%, dan penutupan rentang waktu acak (_time masking_) sepanjang 5–20 frame.
+Untuk menangani koordinat yang tidak terdeteksi (NaN), dibentuk kanal penanda (_mask_) validitas biner bernilai 1 untuk koordinat valid dan 0 untuk NaN atau _padding_. Koordinat valid selanjutnya dinormalisasi menggunakan standardisasi _z-score_ global berdasarkan nilai rata-rata dan simpangan baku dari frame valid pada data latih setiap lipatan (_fold_), lalu nilai NaN diganti dengan 0. Vektor fitur ternormalisasi dan kanal penanda kemudian digabungkan menjadi matriks masukan berdimensi tetap $120 times 306$. Selama pelatihan, diterapkan pula augmentasi sekuens secara langsung berupa derau Gaussian, penghapusan kanal acak (_channel dropout_), dan penutupan rentang waktu acak (_time masking_).
 
 == Model
 Arsitektur model yang diusulkan pada @model-arch dirancang untuk menyeimbangkan akurasi pengenalan gestur dinamis dengan efisiensi komputasi pada perangkat bergerak melalui empat tahapan utama.
@@ -390,28 +401,33 @@ Arsitektur model yang diusulkan pada @model-arch dirancang untuk menyeimbangkan 
 
 Pada tahap prapemrosesan masukan dan regularisasi spasial, model menerima matriks sekuens berukuran $120 times 306$ yang terdiri atas 153 fitur koordinat ternormalisasi dan 153 kanal penanda validitas hasil penyeragaman panjang frame melalui _zero-padding_ atau pemotongan. Di awal jaringan, fitur dikalikan dengan kanal penanda agar posisi NaN dan _padding_ tetap bernilai nol, lalu lapisan SpatialDropout1D diterapkan untuk menonaktifkan kanal fitur secara acak guna mencegah ketergantungan berlebih pada koordinat sendi tertentu.
 
-Tahap kedua menerapkan dua blok konvolusi satu dimensi bertingkat, yang masing-masing terdiri atas Conv1D(filters=128, kernel_size=5, padding="same") dengan regularisasi L2 (3e-3), BatchNormalization, aktivasi ReLU, dan MaxPooling1D. Lapisan pertama menangkap perubahan gerakan singkat pada rentang 5 frame, sedangkan lapisan kedua menangkap lintasan gestur yang lebih panjang pada jendela efektif 10–14 frame sekaligus meredam fluktuasi koordinat MediaPipe. Penerapan dua lapisan _pooling_ berturut-turut juga memadatkan panjang urutan sebesar $4times$, dari 120 menjadi 30 frame, sehingga memangkas jumlah iterasi pada lapisan rekuren berikutnya sekitar 75% dan menekan latensi prediksi pada prosesor seluler ARM.
+Tahap kedua menerapkan blok konvolusi satu dimensi bertingkat, yang masing-masing terdiri atas lapisan Conv1D dengan regularisasi L2, _BatchNormalization_, aktivasi ReLU, dan _MaxPooling1D_. Lapisan awal menangkap perubahan gerakan jangka pendek, sedangkan lapisan berikutnya menangkap lintasan gestur yang lebih panjang sekaligus meredam fluktuasi koordinat MediaPipe. Penerapan lapisan _pooling_ secara berturut-turut juga memadatkan panjang urutan frame secara bertahap sehingga memangkas jumlah iterasi pada lapisan rekuren berikutnya dan menekan latensi prediksi pada prosesor seluler ARM.
 
-Tahap ketiga meneruskan fitur waktu yang telah terkompresi ke dua lapisan bertumpuk _Bidirectional Gated Recurrent Unit_ (BiGRU) dengan 128 unit tersembunyi (dropout=0,5, recurrent_dropout=0,3, reset_after=True). Pemilihan GRU dibandingkan LSTM didasari oleh struktur gerbangnya yang lebih sederhana karena hanya memiliki _reset gate_ dan _update gate_ tanpa memori sel terpisah, sehingga menghemat jumlah parameter dan mempercepat komputasi di perangkat. Sifat dua arah memastikan setiap langkah waktu merangkum konteks gerakan dari arah maju ($arrow.r(h)_t$) dan mundur ($arrow.l(h)_t$), sedangkan pengaturan return_sequences=True menjaga seluruh urutan keluaran untuk dievaluasi oleh lapisan atensi.
+Tahap ketiga meneruskan fitur waktu yang telah terkompresi ke lapisan _Bidirectional Gated Recurrent Unit_ (BiGRU) yang dilengkapi regularisasi _dropout_ dan _recurrent dropout_. Pemilihan GRU dibandingkan LSTM didasari oleh struktur gerbangnya yang lebih sederhana karena hanya memiliki _reset gate_ dan _update gate_ tanpa memori sel terpisah, sehingga menghemat jumlah parameter dan mempercepat komputasi di perangkat. Sifat dua arah memastikan setiap langkah waktu merangkum konteks gerakan dari arah maju ($arrow.r(h)_t$) dan mundur ($arrow.l(h)_t$), sedangkan pengembalian seluruh urutan keluaran (_return sequences_) dijaga untuk dievaluasi oleh lapisan atensi.
 
-Tahap terakhir menerapkan lapisan _Temporal Attention_ setelah BiGRU untuk menggabungkan urutan vektor tersembunyi $[h_1, h_2, dots, h_(T')]$ menjadi satu vektor konteks $c$ dengan memprioritaskan bobot pada frame puncak gestur dibandingkan gerakan akhir maupun _padding_. Vektor konteks $c$ kemudian diproses melalui lapisan Dropout(0,5), Dense(128, ReLU, L2=3e-3), BatchNormalization, Dropout(0,5), dan lapisan keluaran Dense(20) berupa nilai _logits_ yang dilatih menggunakan CategoricalCrossentropy(from_logits=True) dengan label_smoothing=0,2.
+Tahap terakhir menerapkan lapisan _Temporal Attention_ setelah BiGRU untuk menggabungkan urutan vektor tersembunyi $[h_1, h_2, dots, h_(T')]$ menjadi satu vektor konteks $c$ dengan memprioritaskan bobot pada frame puncak gestur dibandingkan gerakan akhir maupun _padding_. Vektor konteks $c$ kemudian diproses melalui lapisan _Dropout_, _Dense_ (ReLU dengan regularisasi L2), _BatchNormalization_, serta lapisan keluaran sejumlah 20 kelas gestur berupa nilai _logits_ yang dilatih menggunakan fungsi kerugian _Categorical Crossentropy_ dengan teknik _label smoothing_.
 
 == _Hyperparameter Tuning_
 Penyetelan _hyperparameter_ difokuskan pada parameter inti yang paling memengaruhi kapasitas pemodelan sekuensial dan generalisasi lintas peraga sebagaimana dirangkum pada @tbl-hyperparameter.
 
 #figure(
   table(
-    columns: (auto, auto, auto),
+    columns: (auto, auto),
     inset: 1em,
     stroke: (x, y) => if y <= 1 { (top: 0.5pt) },
     fill: (x, y) => if y > 0 and calc.rem(y, 2) == 0 { rgb("#efefef") },
     align: left,
-    table.header([_Hyperparameter_], [Kandidat yang Akan Diuji], [Konfigurasi Awal (_Baseline_)]),
-    [Unit BiGRU (hidden_dim)], [128, 192], [128],
-    [Kernel Conv1D], [3, 5], [5],
-    [Rate Dropout], [0,3; 0,5], [0,5 (_recurrent_ 0,3)],
-    [_Learning rate_ (Adam)], [$10^(-3)$, $3 times 10^(-4)$, $10^(-4)$], [$3 times 10^(-4)$ + ReduceLROnPlateau],
-    [_Batch size_], [32, 64], [64],
+    table.header([_Hyperparameter_], [Fokus Eksplorasi pada Tahap Eksperimen]),
+    [Konfigurasi Conv1D],
+    [Jumlah blok konvolusi, jumlah filter, dan ukuran kernel untuk menyeimbangkan ekstraksi lokal serta efisiensi sekuens.],
+
+    [Kapasitas BiGRU],
+    [Jumlah lapisan dan unit tersembunyi guna menghindari _overfitting_ pada data latih lintas peraga.],
+
+    [Regularisasi & _Dropout_],
+    [Variasi tingkat _dropout_, _recurrent dropout_, dan bobot regularisasi L2 untuk menjaga generalisasi.],
+
+    [Pengoptimalan Pelatihan], [Penyesuaian _learning rate_ (Adam) dan _batch size_ untuk kestabilan konvergensi.],
   ),
   caption: [Rencana Eksplorasi _Hyperparameter_ Inti],
 ) <tbl-hyperparameter>
@@ -461,13 +477,13 @@ Pengujian menggunakan skema validasi silang lima lipatan (_k-fold cross-validati
   caption: [Skema _K-Fold Cross-Validation_ untuk 5 _Signer_],
 ) <kfold>
 
-Pelatihan dijalankan maksimal 100 epoch dengan ukuran batch 64 menggunakan pengoptimal Adam (learning_rate=3e-4, gradient_clip_norm=1,0). Untuk mencegah _overfitting_, diterapkan EarlyStopping (patience=15 epoch pada val_loss) dan ReduceLROnPlateau (factor=0,5, patience=10, min_lr=1e-6). Pada tahap pengujian, model terbaik dari setiap lipatan dievaluasi pada data peraga uji untuk memperoleh akurasi, presisi, _recall_, dan skor F1 per kelas maupun secara makro, lalu dirata-ratakan di seluruh lipatan dan dilengkapi analisis matriks konfusi guna mengidentifikasi pasangan gestur yang sering tertukar.
+Pelatihan dijalankan menggunakan pengoptimal Adam yang dilengkapi teknik pemotongan gradien (_gradient clipping_). Untuk mencegah _overfitting_ dan mengoptimalkan konvergensi, diterapkan mekanisme penghentian dini (_EarlyStopping_) serta penurunan laju belajar adaptif (_ReduceLROnPlateau_) berdasarkan nilai _validation loss_. Pada tahap pengujian, model terbaik dari setiap lipatan dievaluasi pada data peraga uji untuk memperoleh akurasi, presisi, _recall_, dan skor F1 per kelas maupun secara makro, lalu dirata-ratakan di seluruh lipatan dan dilengkapi analisis matriks konfusi guna mengidentifikasi pasangan gestur yang sering tertukar.
 
 == Evaluasi Model
 Evaluasi kinerja model mencakup metrik klasifikasi dan metrik penerapan pada perangkat. Kinerja klasifikasi diukur menggunakan akurasi, presisi, _recall_, dan skor F1 secara makro maupun per kelas pada 20 gestur BISINDO Solo, sedangkan kelayakan penerapan diukur dari ukuran berkas model TensorFlow Lite hasil optimasi serta waktu prediksi rata-rata pada perangkat Android. Model dinyatakan memenuhi target apabila mencapai akurasi klasifikasi minimal 80% pada skenario validasi silang, memiliki ukuran berkas paling banyak 10 MB, dan mencatat latensi prediksi rata-rata di bawah 100 ms agar dapat merespons secara langsung dan praktis pada perangkat bergerak.
 
 == Implementasi Android
-Tahap implementasi diawali dengan pengemasan model terbaik menjadi berkas TensorFlow Lite yang menerima masukan mentah berukuran (1, 120, 153). Seluruh prapemrosesan—mulai dari deteksi nilai NaN, standardisasi _z-score_ (global_mean, global_std), pembentukan penanda validitas, hingga penggabungan fitur dan penanda—disematkan langsung ke dalam graf TFLite. Karena lapisan BiGRU menggunakan operasi TensorList, konversi mengaktifkan TFLITE_BUILTINS dan SELECT_TF_OPS (_Flex delegate_) pada Android serta dievaluasi dalam varian presisi FP32, FP16, dan kuantisasi rentang dinamis INT8 untuk membandingkan ukuran berkas, akurasi, dan waktu prediksi.
+Tahap implementasi diawali dengan pengemasan model terbaik menjadi berkas TensorFlow Lite yang menerima masukan deret waktu koordinat secara langsung. Seluruh prapemrosesan—mulai dari deteksi nilai NaN, standardisasi _z-score_, pembentukan penanda validitas, hingga penggabungan fitur dan penanda—disematkan langsung ke dalam graf TFLite. Karena lapisan BiGRU menggunakan operasi TensorList, konversi mengaktifkan TFLITE_BUILTINS dan SELECT_TF_OPS (_Flex delegate_) pada Android serta dievaluasi dalam varian presisi FP32, FP16, dan kuantisasi rentang dinamis INT8 untuk membandingkan ukuran berkas, akurasi, dan waktu prediksi.
 
 #figure(
   placement: none,
@@ -478,20 +494,18 @@ Tahap implementasi diawali dengan pengemasan model terbaik menjadi berkas Tensor
 Pada aplikasi Android, sistem bekerja sebagai alur pemrosesan langsung yang menghubungkan pengambilan video kamera, ekstraksi titik koordinat melalui MediaPipe, pembentukan fitur, dan klasifikasi gestur melalui TensorFlow Lite seperti ditunjukkan pada @workflow. Pengujian dilakukan dalam kondisi lingkungan nyata dengan pencahayaan memadai untuk mengevaluasi ketangguhan sistem terhadap variasi penggunaan harian. Hasil pengujian dibandingkan berdasarkan akurasi, konsistensi prediksi per kelas, dan waktu prediksi rata-rata di perangkat untuk memastikan selisih kinerja terhadap pengujian luring tetap berada dalam batas yang dapat diterima.
 
 == Jadwal Penelitian
-Penelitian ini dilaksanakan dalam delapan tahap selama sembilan bulan, terhitung mulai September 2026 hingga Mei 2027. @tbl-jadwal merinci alokasi waktu setiap tahap dengan blok hijau menandakan bulan pelaksanaan.
+Penelitian ini dilaksanakan dalam delapan tahap selama tujuh bulan, terhitung mulai November 2026 hingga Mei 2027. @tbl-jadwal merinci alokasi waktu setiap tahap dengan blok hijau menandakan bulan pelaksanaan.
 
 #figure(
   table(
-    columns: (auto, auto, auto, auto, auto, auto, auto, auto, auto, auto),
+    columns: (auto, auto, auto, auto, auto, auto, auto, auto),
     stroke: (x, y) => if y <= 1 { (top: 0.5pt) },
     fill: (x, y) => if y > 0 and calc.rem(y, 2) == 0 { rgb("#efefef") },
     align: left,
 
     table.header(
       table.cell(rowspan: 2, align: center)[Kegiatan],
-      table.cell(colspan: 9, align: center)[_Timeline_],
-      table.cell(align: center)[Sep],
-      table.cell(align: center)[Okt],
+      table.cell(colspan: 7, align: center)[_Timeline_],
       table.cell(align: center)[Nov],
       table.cell(align: center)[Des],
       table.cell(align: center)[Jan],
@@ -502,17 +516,15 @@ Penelitian ini dilaksanakan dalam delapan tahap selama sembilan bulan, terhitung
     ),
 
     table.cell(inset: 1em)[Studi literatur dan identifikasi masalah],
-    table.cell(fill: rgb("#cbe1bd"))[], [], [], [], [], [], [], [], [],
+    table.cell(fill: rgb("#cbe1bd"))[], [], [], [], [], [], [],
 
     table.cell(inset: 1em)[Penyusunan dan seminar proposal],
-    [], table.cell(fill: rgb("#cbe1bd"))[], [], [], [], [], [], [], [],
+    table.cell(fill: rgb("#cbe1bd"))[], table.cell(fill: rgb("#cbe1bd"))[], [], [], [], [], [],
 
     table.cell(inset: 1em)[Pembangunan dataset (perekaman 500 video)],
     [],
     table.cell(fill: rgb("#cbe1bd"))[],
     table.cell(fill: rgb("#cbe1bd"))[],
-    table.cell(fill: rgb("#cbe1bd"))[],
-    [],
     [],
     [],
     [],
@@ -521,10 +533,8 @@ Penelitian ini dilaksanakan dalam delapan tahap selama sembilan bulan, terhitung
     table.cell(inset: 1em)[Prapemrosesan dan ekstraksi landmark MediaPipe],
     [],
     [],
-    [],
     table.cell(fill: rgb("#cbe1bd"))[],
     table.cell(fill: rgb("#cbe1bd"))[],
-    [],
     [],
     [],
     [],
@@ -533,8 +543,6 @@ Penelitian ini dilaksanakan dalam delapan tahap selama sembilan bulan, terhitung
     [],
     [],
     [],
-    [],
-    table.cell(fill: rgb("#cbe1bd"))[],
     table.cell(fill: rgb("#cbe1bd"))[],
     table.cell(fill: rgb("#cbe1bd"))[],
     [],
@@ -545,10 +553,8 @@ Penelitian ini dilaksanakan dalam delapan tahap selama sembilan bulan, terhitung
     [],
     [],
     [],
-    [],
     table.cell(fill: rgb("#cbe1bd"))[],
     table.cell(fill: rgb("#cbe1bd"))[],
-    [],
     [],
 
     table.cell(inset: 1em)[Pengujian _real-time_ Android dan analisis hasil],
@@ -557,10 +563,8 @@ Penelitian ini dilaksanakan dalam delapan tahap selama sembilan bulan, terhitung
     [],
     [],
     [],
-    [],
     table.cell(fill: rgb("#cbe1bd"))[],
     table.cell(fill: rgb("#cbe1bd"))[],
-    [],
 
     table.cell(inset: 1em)[Penyusunan laporan akhir dan sidang],
     [],
@@ -569,11 +573,9 @@ Penelitian ini dilaksanakan dalam delapan tahap selama sembilan bulan, terhitung
     [],
     [],
     [],
-    [],
-    table.cell(fill: rgb("#cbe1bd"))[],
     table.cell(fill: rgb("#cbe1bd"))[],
   ),
-  caption: "Jadwal Pelaksanaan Penelitian September 2026 – Mei 2027",
+  caption: "Jadwal Pelaksanaan Penelitian November 2026 – Mei 2027",
 ) <tbl-jadwal>
 
 
